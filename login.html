@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>QMS Pro - Login</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f3f6fa;
+      font-family: 'Poppins', sans-serif;
+    }
+    .auth-box {
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+      width: 350px;
+      text-align: center;
+    }
+    .auth-box h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .auth-box input, .auth-box select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .auth-box button {
+      width: 100%;
+      padding: 10px;
+      background: #007BFF;
+      border: none;
+      color: white;
+      border-radius: 6px;
+      margin-top: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s;
+    }
+    .auth-box button:hover {
+      background: #0056b3;
+    }
+    .auth-box p {
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    .auth-box a {
+      color: #007BFF;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-box">
+    <h2>QMS Pro Login</h2>
+
+    <input type="text" id="username" placeholder="Username" required>
+    <input type="password" id="password" placeholder="Password" required>
+
+    <select id="role" required>
+      <option value="" disabled selected>Select Role</option>
+      <option value="admin">Admin</option>
+      <option value="user">User</option>
+    </select>
+
+    <button id="loginBtn">Login</button>
+    <p>Don’t have an account? <a href="#" id="registerLink">Register</a></p>
+  </div>
+
+  <script>
+    // --- LOGIN / REGISTER SYSTEM ---
+    const users = JSON.parse(localStorage.getItem('users')) || [];
+
+    const loginBtn = document.getElementById('loginBtn');
+    const registerLink = document.getElementById('registerLink');
+    const roleSelect = document.getElementById('role');
+
+    let isRegisterMode = false;
+
+    registerLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      const box = document.querySelector('.auth-box h2');
+      if (!isRegisterMode) {
+        box.textContent = "Register Account";
+        registerLink.textContent = "Back to Login";
+        loginBtn.textContent = "Register";
+        isRegisterMode = true;
+      } else {
+        box.textContent = "QMS Pro Login";
+        registerLink.textContent = "Register";
+        loginBtn.textContent = "Login";
+        isRegisterMode = false;
+      }
+    });
+
+    loginBtn.addEventListener('click', () => {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const role = roleSelect.value;
+
+      if (!username || !password || !role) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      if (isRegisterMode) {
+        // --- REGISTER MODE ---
+        const exists = users.find(u => u.username === username);
+        if (exists) {
+          alert("User already exists!");
+          return;
+        }
+        users.push({ username, password, role });
+        localStorage.setItem('users', JSON.stringify(users));
+        alert("✅ Registration successful! You can now log in.");
+        location.reload();
+      } else {
+        // --- LOGIN MODE ---
+        const user = users.find(u => u.username === username && u.password === password && u.role === role);
+        if (!user) {
+          alert("❌ Invalid credentials or role!");
+          return;
+        }
+
+        localStorage.setItem('currentUser', username);
+        localStorage.setItem('role', role);
+
+        if (role === "admin") {
+          window.location.href = "index2.html";
+        } else {
+          window.location.href = "index.html";
+        }
+      }
+    });
+  </script>
+</body>
+</html>
